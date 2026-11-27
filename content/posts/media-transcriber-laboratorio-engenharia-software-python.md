@@ -14,6 +14,9 @@ tags:
   - ci-cd
 topics:
   - Engenharia de Software
+series:
+  - Media Transcriber
+series_order: 1
 ---
 
 Alguns projetos começam com um planejamento detalhado. Outros surgem de uma necessidade simples, recebem algumas linhas de código e acabam esquecidos em algum repositório.
