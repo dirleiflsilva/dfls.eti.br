@@ -2,10 +2,10 @@
 title: "Protheus OpenAPI"
 date: 2026-08-26
 weight: 40
-lastmod: 2026-11-18
+lastmod: 2026-12-02
 draft: false
-description: "Gerador experimental de documentação OpenAPI para APIs REST desenvolvidas em TL++ e AdvPL no TOTVS Protheus."
-summary: "Biblioteca experimental em TL++ com descoberta, modelo OpenAPI e serialização separados; núcleo manual mínimo validado em JSON."
+description: "Biblioteca experimental de documentação OpenAPI para APIs REST do Protheus, com núcleo TL++ de composição, validação e serialização JSON com JsonObject."
+summary: "Núcleo experimental em TL++ para compor documentos OpenAPI, recusar duplicidades, reunir pendências e gerar JSON com JsonObject."
 project_status: "active"
 repo_url: "https://github.com/dirleiflsilva/protheus-openapi"
 post_links:
@@ -21,6 +21,8 @@ post_links:
     url: "/posts/por-que-criar-modelo-openapi-independente/"
   - label: "Post técnico (Parte 6)"
     url: "/posts/tdd-probat-aprendizados-tlpp/"
+  - label: "Post técnico (Parte 7)"
+    url: "/posts/modelo-openapi-serializacao-segura-jsonobject/"
 stack:
   - Protheus
   - TL++
@@ -29,8 +31,8 @@ stack:
   - REST
 highlights:
   - "Arquitetura com descoberta, modelo e serialização separados"
-  - "Núcleo manual mínimo com seis classes TL++ e validação de conflitos"
-  - "Geração JSON independente do REST-DOC, validada com PROBAT e HTTP"
+  - "Composição manual em seis classes TL++, com rejeição de duplicidades e validação acumulada"
+  - "Serialização com JsonObject após validação, com evidências históricas de PROBAT e HTTP"
 tags: ["protheus", "tlpp", "advpl", "openapi", "rest", "labs"]
 categories: ["Projetos & Labs"]
 ---
@@ -50,6 +52,7 @@ O projeto combina uma necessidade real de documentação com uma jornada públic
 - Parte 4: [YAML inválido, encoding e normalização segura no Protheus OpenAPI](/posts/yaml-invalido-encoding-normalizacao-protheus-openapi/)
 - Parte 5: [Por que criar um modelo OpenAPI independente](/posts/por-que-criar-modelo-openapi-independente/)
 - Parte 6: [TDD com PROBAT e aprendizados de TL++](/posts/tdd-probat-aprendizados-tlpp/)
+- Parte 7: [Modelo OpenAPI e serialização segura com JsonObject](/posts/modelo-openapi-serializacao-segura-jsonobject/)
 - Série: [Protheus OpenAPI](/series/protheus-openapi/)
 
 ## Estado atual
@@ -59,16 +62,17 @@ O projeto combina uma necessidade real de documentação com uma jornada públic
 - Normalizador conservador do YAML nativo coberto por 15 testes automatizados
 - Descoberta, modelo intermediário e serialização definidos como responsabilidades separadas
 - Núcleo manual mínimo com seis classes TL++, rejeição de conflitos e validação acumulada
+- Composição de documento, paths, operações e respostas pelas APIs públicas, com serialização via JsonObject após validação
 - Documento JSON do Hello World gerado sem `tlpp.doc.generate()`, com evidências de testes PROBAT e chamadas HTTP
 
-Este resumo acompanha o núcleo mínimo e o processo de testes abordados nos artigos de 4 e 18 de novembro de 2026. O repositório pode conter incrementos posteriores ainda não apresentados nos artigos.
+Este resumo acompanha o núcleo mínimo, o processo de testes e a composição e serialização abordados nas partes 5 a 7 da série. As evidências de execução desse núcleo são históricas, de agosto de 2026; a revisão editorial de 02/12 não inclui nova execução no AppServer. O repositório pode conter incrementos posteriores ainda não apresentados nos artigos.
 
 ## Próximas etapas
 
-- Detalhar a composição entre documento, paths, operações e respostas
+- Ampliar os contratos com parâmetros, schemas e respostas mais completas
 - Conectar esse modelo a adaptadores para endpoints TL++ e serviços AdvPL baseados em `WSRESTFUL`
 - Acrescentar geração YAML à saída JSON já validada
-- Acrescentar schemas, exemplos, respostas, segurança e extensões `x-totvs`
+- Acrescentar exemplos, segurança e extensões `x-totvs`
 
 ## Limites
 
