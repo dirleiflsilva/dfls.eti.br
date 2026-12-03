@@ -96,7 +96,7 @@ params:
 
   footer:
     text: |-
-      [Contato](/contact/) · [Política de Privacidade](/privacy/) · [Política de Cookies](/cookies/) · [Divulgação de Afiliados](/divulgacao-de-afiliados/) · [Preferências de privacidade](#privacy-preferences)\
+      [RSS](/index.xml) · [Contato](/contact/) · [Política de Privacidade](/privacy/) · [Política de Cookies](/cookies/) · [Divulgação de Afiliados](/divulgacao-de-afiliados/) · [Preferências de privacidade](#privacy-preferences)\
       [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 
   giscus:
