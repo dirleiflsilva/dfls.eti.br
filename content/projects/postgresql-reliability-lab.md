@@ -2,10 +2,10 @@
 title: "PostgreSQL Reliability Lab"
 date: 2026-04-26
 weight: 10
-lastmod: 2026-11-02
+lastmod: 2026-12-21
 draft: false
-description: "Laboratório prático de confiabilidade em PostgreSQL, com Docker, recuperação, alta disponibilidade, observabilidade e investigação de performance."
-summary: "Projeto autoral de DBRE com PostgreSQL: ambiente reproduzível, recuperação, alta disponibilidade, observabilidade e consultas comparadas com evidências de antes e depois."
+description: "Laboratório prático de confiabilidade em PostgreSQL, com Docker, recuperação, alta disponibilidade, observabilidade, performance e pipeline de dados."
+summary: "Projeto autoral de DBRE com PostgreSQL: oito labs com ambiente reproduzível, recuperação, alta disponibilidade, observabilidade, performance e ETL incremental com retomada após falhas."
 project_status: "active"
 repo_url: "https://github.com/dirleiflsilva/postgresql-reliability-lab"
 post_links:
@@ -23,6 +23,8 @@ post_links:
     url: "/posts/postgresql-reliability-lab-lab-06-observabilidade/"
   - label: "Post técnico (Lab 07)"
     url: "/posts/postgresql-reliability-lab-lab-07-performance/"
+  - label: "Post técnico (Lab 08)"
+    url: "/posts/postgresql-reliability-lab-lab-08-data-pipeline/"
 stack:
   - PostgreSQL
   - Docker
@@ -30,6 +32,7 @@ stack:
   - Bash
   - SQL
   - Python
+  - psycopg
   - pgbench
   - Patroni
   - etcd
@@ -46,6 +49,8 @@ highlights:
   - "Failover automático com Patroni, etcd e HAProxy"
   - "Métricas, logs estruturados, dashboard e regras de alerta validados ponta a ponta"
   - "Consultas e índices comparados com EXPLAIN, pg_stat_statements e pgbench"
+  - "ETL incremental entre dois bancos com outbox, quarentena e checkpoint transacional"
+  - "Retomada após falhas antes e depois do commit e dois consumidores concorrentes verificados"
 tags: ["postgresql", "dbre", "reliability", "labs", "devops"]
 categories: ["Projetos & Labs"]
 ---
@@ -55,6 +60,8 @@ categories: ["Projetos & Labs"]
 Criar e evoluir um laboratório prático de confiabilidade para PostgreSQL, com foco em operação, padronização e testes de cenários reais.
 
 Os posts vinculados apresentam o **Lab 01 (Foundation)**, o **Lab 02 (Database Initialization)**, o **Lab 03 (Backup & Restore)**, o **Lab 04 (Streaming Replication)**, o **Lab 05 (Automatic Failover)**, o **Lab 06 (Observability)** e o **Lab 07 (Performance)**. O projeto cobre a criação do ambiente, recuperação point-in-time, replicação física, failover automático, observabilidade com métricas e logs estruturados e investigação de consultas com evidências de antes e depois.
+
+O **Lab 08 (Data Pipeline)** encerra a sequência original com ingestão incremental e publicação de vendas diárias usando PostgreSQL e Python/psycopg. A implementação usa dois bancos independentes, outbox transacional na origem e confirmação conjunta de dados, relatório, checkpoint e auditoria no destino. O ambiente é autônomo e não exige executar os labs anteriores.
 
 ## Links
 
@@ -71,6 +78,9 @@ Os posts vinculados apresentam o **Lab 01 (Foundation)**, o **Lab 02 (Database I
 - Implementação (Lab 06): [Métricas, logs, dashboards e regras de alerta](https://github.com/dirleiflsilva/postgresql-reliability-lab/tree/594ed7b/labs/06-observability)
 - Deep dive técnico (Lab 07): [Investigando performance no PostgreSQL](/posts/postgresql-reliability-lab-lab-07-performance/)
 - Implementação (Lab 07): [Consultas, índices e otimização com evidências de antes e depois](https://github.com/dirleiflsilva/postgresql-reliability-lab/tree/375db8a/labs/07-performance)
+- Deep dive técnico (Lab 08): [Pipeline de dados confiável com PostgreSQL e Python](/posts/postgresql-reliability-lab-lab-08-data-pipeline/)
+- Implementação (Lab 08): [Pipeline incremental com PostgreSQL e Python](https://github.com/dirleiflsilva/postgresql-reliability-lab/tree/81b7037/labs/08-data-pipeline)
+- Validação (Lab 08): [Carga, quarentena, falhas e retomada em 20/12/2026](https://github.com/dirleiflsilva/postgresql-reliability-lab/blob/81b7037/labs/08-data-pipeline/evidence/validation.md)
 
 ## Estado atual
 
@@ -96,7 +106,13 @@ Os posts vinculados apresentam o **Lab 01 (Foundation)**, o **Lab 02 (Database I
 - Equivalência dos resultados verificada entre consultas e fases do benchmark
 - Filtro diário e índice parcial com redução do trabalho observado; índice de histórico sem ganho relevante na carga testada
 - Custos de escrita, armazenamento e WAL registrados em comparação exploratória
+- Pipeline incremental com captura de inclusões, atualizações e exclusões por outbox transacional
+- Eventos inválidos preservados em quarentena, com correção por novos eventos da origem
+- Rollback antes do commit, retomada após commit sem confirmação e reexecução sem novos lotes verificados
+- Dois consumidores concorrentes serializados pelo checkpoint; cenário final com 106 eventos, 101 pedidos, 82 pagos e receita de 40095.00
 
-## Próximas fases
+## Sequência original concluída
 
-- Lab seguinte: pipeline de dados
+Os oito labs da sequência original possuem implementação e validação registradas. No Lab 08, as falhas foram injetadas pelo ETL antes e depois do commit; a concorrência testada foi entre dois consumidores, sem escritores externos. Esses resultados não representam testes de perda de disco, queda do host ou failover do pipeline.
+
+O recorte permanece didático: produtores são serializados, o agregado é recalculado por inteiro e não há retenção automática de eventos. A retomada depende da preservação do estado; restaurar ou substituir a origem exige reconciliação e reconstrução coordenada do destino. As evoluções seguem a partir das evidências e dos limites de cada experimento.
