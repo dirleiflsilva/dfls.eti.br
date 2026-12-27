@@ -2,7 +2,7 @@
 title: "PostgreSQL Reliability Lab"
 date: 2026-04-26
 weight: 10
-lastmod: 2026-12-21
+lastmod: 2026-12-27
 draft: false
 description: "Laboratório prático de confiabilidade em PostgreSQL, com Docker, recuperação, alta disponibilidade, observabilidade, performance e pipeline de dados."
 summary: "Projeto autoral de DBRE com PostgreSQL: oito labs com ambiente reproduzível, recuperação, alta disponibilidade, observabilidade, performance e ETL incremental com retomada após falhas."
@@ -51,6 +51,7 @@ highlights:
   - "Consultas e índices comparados com EXPLAIN, pg_stat_statements e pgbench"
   - "ETL incremental entre dois bancos com outbox, quarentena e checkpoint transacional"
   - "Retomada após falhas antes e depois do commit e dois consumidores concorrentes verificados"
+  - "Experimento complementar de autovacuum com exclusão lógica e investigação de reutilização de espaço"
 tags: ["postgresql", "dbre", "reliability", "labs", "devops"]
 categories: ["Projetos & Labs"]
 ---
@@ -62,6 +63,8 @@ Criar e evoluir um laboratório prático de confiabilidade para PostgreSQL, com 
 Os posts vinculados apresentam o **Lab 01 (Foundation)**, o **Lab 02 (Database Initialization)**, o **Lab 03 (Backup & Restore)**, o **Lab 04 (Streaming Replication)**, o **Lab 05 (Automatic Failover)**, o **Lab 06 (Observability)** e o **Lab 07 (Performance)**. O projeto cobre a criação do ambiente, recuperação point-in-time, replicação física, failover automático, observabilidade com métricas e logs estruturados e investigação de consultas com evidências de antes e depois.
 
 O **Lab 08 (Data Pipeline)** encerra a sequência original com ingestão incremental e publicação de vendas diárias usando PostgreSQL e Python/psycopg. A implementação usa dois bancos independentes, outbox transacional na origem e confirmação conjunta de dados, relatório, checkpoint e auditoria no destino. O ambiente é autônomo e não exige executar os labs anteriores.
+
+Um experimento complementar reutiliza a stack do Lab 07 para observar atualizações, exclusão lógica e manutenção automática em 100 mil movimentos sintéticos inspirados em ERP. O recorte investiga crescimento e reutilização de espaço, sem constituir benchmark do Protheus ou medição de capacidade sustentada.
 
 ## Links
 
@@ -81,6 +84,8 @@ O **Lab 08 (Data Pipeline)** encerra a sequência original com ingestão increme
 - Deep dive técnico (Lab 08): [Pipeline de dados confiável com PostgreSQL e Python](/posts/postgresql-reliability-lab-lab-08-data-pipeline/)
 - Implementação (Lab 08): [Pipeline incremental com PostgreSQL e Python](https://github.com/dirleiflsilva/postgresql-reliability-lab/tree/81b7037/labs/08-data-pipeline)
 - Validação (Lab 08): [Carga, quarentena, falhas e retomada em 20/12/2026](https://github.com/dirleiflsilva/postgresql-reliability-lab/blob/81b7037/labs/08-data-pipeline/evidence/validation.md)
+- Experimento complementar: [Autovacuum e crescimento de tabelas](https://github.com/dirleiflsilva/postgresql-reliability-lab/tree/19f7908/experiments/autovacuum-protheus-like)
+- Artigo complementar: [Autovacuum e crescimento de tabelas em um workload inspirado no Protheus](/posts/autovacuum-crescimento-tabelas-workload-inspirado-protheus/)
 
 ## Estado atual
 
@@ -110,6 +115,7 @@ O **Lab 08 (Data Pipeline)** encerra a sequência original com ingestão increme
 - Eventos inválidos preservados em quarentena, com correção por novos eventos da origem
 - Rollback antes do commit, retomada após commit sem confirmação e reexecução sem novos lotes verificados
 - Dois consumidores concorrentes serializados pelo checkpoint; cenário final com 106 eventos, 101 pedidos, 82 pagos e receita de 40095.00
+- Experimento de autovacuum com contagens conciliadas e manutenção automática observada em duas execuções; na rodada de reutilização, o heap permaneceu estável na primeira e voltou a crescer na segunda, enquanto os índices cresceram em ambas
 
 ## Sequência original concluída
 
