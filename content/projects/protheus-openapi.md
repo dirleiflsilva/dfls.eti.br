@@ -2,10 +2,10 @@
 title: "Protheus OpenAPI"
 date: 2026-08-26
 weight: 40
-lastmod: 2026-12-17
+lastmod: 2026-12-30
 draft: false
-description: "Biblioteca experimental em TL++ para documentar APIs REST do Protheus com parâmetros, schemas reutilizáveis, bodies, exemplos e modelos de erro em OpenAPI 3.0.3."
-summary: "Contratos OpenAPI em TL++ com parâmetros, schemas, bodies, exemplos e erros baseados em evidências do laboratório."
+description: "Biblioteca experimental em TL++ para documentar APIs REST do Protheus em OpenAPI 3.0.3, com descoberta por annotations e reflection, parâmetros, schemas e exemplos."
+summary: "Descoberta de endpoints TL++ por annotations e reflection, com contratos OpenAPI, schemas, exemplos e diagnósticos de metadados."
 project_status: "active"
 repo_url: "https://github.com/dirleiflsilva/protheus-openapi"
 post_links:
@@ -25,6 +25,8 @@ post_links:
     url: "/posts/modelo-openapi-serializacao-segura-jsonobject/"
   - label: "Post técnico (Parte 8)"
     url: "/posts/contratos-completos-parametros-schemas-respostas-seguranca/"
+  - label: "Post técnico (Parte 9)"
+    url: "/posts/descoberta-endpoints-tlpp-annotations-reflection/"
 stack:
   - Protheus
   - TL++
@@ -32,7 +34,7 @@ stack:
   - OpenAPI 3.0.3
   - REST
 highlights:
-  - "Arquitetura com descoberta, modelo e serialização separados"
+  - "Descoberta TL++ por annotations e reflection, com conversão de paths e diagnósticos"
   - "Parâmetros path/query/header, schemas reutilizáveis e referências validadas"
   - "Bodies e respostas com exemplos JSON e modelo de erro baseado em captura HTTP"
 tags: ["protheus", "tlpp", "advpl", "openapi", "rest", "labs"]
@@ -56,9 +58,10 @@ O projeto combina uma necessidade real de documentação com uma jornada públic
 - Parte 6: [TDD com PROBAT e aprendizados de TL++](/posts/tdd-probat-aprendizados-tlpp/)
 - Parte 7: [Modelo OpenAPI e serialização segura com JsonObject](/posts/modelo-openapi-serializacao-segura-jsonobject/)
 - Parte 8: [Contratos completos: parâmetros, schemas, respostas e segurança](/posts/contratos-completos-parametros-schemas-respostas-seguranca/)
+- Parte 9: [Descoberta de endpoints TL++ com annotations e reflection](/posts/descoberta-endpoints-tlpp-annotations-reflection/)
 - Série: [Protheus OpenAPI](/series/protheus-openapi/)
 
-**Próximo artigo previsto:** descoberta de endpoints TL++ e publicação OpenAPI por REST.
+**Próximo artigo previsto:** adaptador AdvPL baseado em `WSRESTFUL` no mesmo modelo OpenAPI (parte 10).
 
 ## Estado atual
 
@@ -66,6 +69,8 @@ O projeto combina uma necessidade real de documentação com uma jornada públic
 - Geração nativa investigada com `tlpp.doc.generate()`, incluindo limites de descoberta, encoding e paths duplicados
 - Normalizador conservador do YAML nativo coberto por 15 testes automatizados
 - Descoberta, modelo intermediário e serialização definidos como responsabilidades separadas
+- Adaptador TL++ com descoberta de User Functions anotadas, filtro por fonte e conversão de paths `:name` para `{name}`
+- Montagem de operações no núcleo com metadados explícitos e pendências de body/respostas disponíveis por `getPending()`
 - Núcleo ampliado com parâmetros `path`/`query`/`header`, schemas primitivos, objetos, arrays e referências locais
 - Request bodies, respostas com schema e componentes reutilizáveis em `components/schemas`, com validação de referências aninhadas
 - Exemplos em bodies e respostas, preservados em `content.application/json.example`
@@ -73,18 +78,20 @@ O projeto combina uma necessidade real de documentação com uma jornada públic
 - Serialização JSON com JsonObject após validação, sem depender de `tlpp.doc.generate()`
 - Contratos estáticos e quatro fixtures aprovados nas verificações locais; validador estrutural confere parâmetros contra templates, respostas, schemas e referências
 
-Este resumo acompanha as partes 1 a 8 publicadas. As conferências de 12/12 e 17/12/2026 usaram o [commit `93a2010` do laboratório](https://github.com/dirleiflsilva/protheus-openapi/tree/93a2010819ff209804bb1bd1326ac8588189180e). As evidências de compilação, PROBAT e HTTP citadas são os registros históricos dos diários, incluindo parâmetros e schemas em setembro e exemplos e erros em dezembro; esta revisão não inclui nova execução no AppServer. Os adaptadores já possuem incrementos no repositório, cuja apresentação fica para os próximos artigos.
+Este resumo acompanha as partes 1 a 9 publicadas. As conferências de 12/12, 17/12 e 30/12/2026 usaram o [commit `93a2010` do laboratório](https://github.com/dirleiflsilva/protheus-openapi/tree/93a2010819ff209804bb1bd1326ac8588189180e). As evidências de compilação, PROBAT e HTTP citadas são os registros históricos dos diários, incluindo parâmetros e schemas em setembro e exemplos e erros em dezembro; esta revisão não inclui nova execução no AppServer. A conferência de 30/12 repetiu os três contratos estáticos do artigo e a validação estrutural das duas fixtures citadas. O adaptador AdvPL já possui incrementos no repositório, cuja apresentação fica para a próxima parte.
 
 ## Próximas etapas
 
-- Declarar Basic/Bearer em `securitySchemes` e os requisitos de segurança no documento
-- Ampliar o modelo com `servers`, headers de resposta, paginação e extensões `x-totvs`
-- Investigar geração opcional de schemas com apoio do SX3, adiada no recorte atual
-- Apresentar os adaptadores TL++ e AdvPL baseados em `WSRESTFUL` nas próximas partes da série
-- Acrescentar geração YAML à saída JSON
+- Fase 5.2: declarar Basic/Bearer em `securitySchemes` e os requisitos de segurança no documento
+- Fase 5.3: avaliar headers de resposta, paginação e extensões `x-totvs`; `servers` também permanece uma lacuna do núcleo a tratar antes da distribuição
+- Fase 5.4: investigar geração opcional de schemas com apoio do SX3 e documentar a decisão e seus limites
+- Apresentar o adaptador AdvPL baseado em `WSRESTFUL` (Fase 4) na próxima parte da série
+- Fase 6: configurar e executar o gerador, avaliar publicação do documento por REST, acrescentar YAML, demonstrar Swagger UI e preparar instalação, compatibilidade e pipeline
 
 ## Limites
 
 O projeto é experimental, independente e não oficial. Ele não pretende substituir componentes da TOTVS, extrair fontes de RPOs compilados nem inferir com precisão absoluta payloads construídos dinamicamente.
 
 O `401` observado no AppServer não equivale a suporte documental a Basic/Bearer. O validador estrutural cobre o subconjunto usado pelo projeto e não valida exemplos contra schemas. O modelo `RestFault` descreve o corpo observado no ambiente testado, sem garantir o mesmo formato em todas as versões e configurações.
+
+A descoberta TL++ foi exercitada com dois fontes-alvo de `User Function`. `params` ainda não possui os mesmos diagnósticos de body/respostas. O endpoint de exemplo do núcleo monta o documento manualmente; integrar o adaptador a uma interface de execução e avaliar publicação REST pertence à Fase 6.
